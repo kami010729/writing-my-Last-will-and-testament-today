@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘 나의 유서 작성하기</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Gowun Batang (서정적인 명조체) & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Gowun Batang"', 'serif'],
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                    },
+                    colors: {
+                        night: '#141720',
+                        nightLight: '#1e2230',
+                        paper: '#f5efe6',
+                        paperDark: '#e8dec8',
+                        ink: '#2c2724',
+                        inkMuted: '#635b54',
+                        wax: '#8b2e2e',
+                        waxHover: '#702222',
+                        gold: '#c2a673',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #141720;
+            color: #e2e8f0;
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(194, 166, 115, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(139, 46, 46, 0.06) 0%, transparent 40%);
+            min-height: 100vh;
+        }
+
+        /* 빈티지 편지지 질감 */
+        .paper-texture {
+            background-color: #f5efe6;
+            background-image: linear-gradient(to bottom, rgba(0,0,0,0.02) 1px, transparent 1px);
+            background-size: 100% 2rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 0 60px rgba(194, 166, 115, 0.15);
+            transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+        }
+
+        /* 테마 1: 클래식 미색 (기본) */
+        .theme-classic {
+            background-color: #f5efe6;
+            color: #2c2724;
+            border-color: #e8dec8;
+            background-image: linear-gradient(to bottom, rgba(0,0,0,0.025) 1px, transparent 1px);
+            background-size: 100% 2rem;
+        }
+        .theme-classic .theme-muted { color: #635b54; }
+        .theme-classic .theme-border { border-color: rgba(44, 39, 36, 0.15); }
+        .theme-classic .theme-epitaph { background-color: rgba(0, 0, 0, 0.03); border-left-color: #c2a673; }
+        .theme-classic .theme-badge { color: #8b2e2e; border-color: rgba(139, 46, 46, 0.3); background-color: rgba(139, 46, 46, 0.05); }
+
+        /* 테마 2: 벚꽃 잎 */
+        .theme-sakura {
+            background-color: #fdf2f4;
+            color: #4a2e35;
+            border-color: #f3d1d9;
+            background-image:
+                radial-gradient(circle at 88% 12%, rgba(244, 168, 184, 0.25) 0%, transparent 28%),
+                radial-gradient(circle at 12% 88%, rgba(244, 168, 184, 0.2) 0%, transparent 30%),
+                linear-gradient(to bottom, rgba(168, 92, 110, 0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 2rem;
+        }
+        .theme-sakura .theme-muted { color: #8d616b; }
+        .theme-sakura .theme-border { border-color: rgba(139, 70, 88, 0.18); }
+        .theme-sakura .theme-epitaph { background-color: rgba(244, 168, 184, 0.14); border-left-color: #d97b93; }
+        .theme-sakura .theme-badge { color: #b54563; border-color: rgba(181, 69, 99, 0.3); background-color: rgba(181, 69, 99, 0.06); }
+
+        /* 테마 3: 낡은 양피지 */
+        .theme-parchment {
+            background-color: #e6d5b8;
+            color: #3a2b1d;
+            border-color: #cbb289;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(122, 86, 44, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(92, 61, 28, 0.16) 0%, transparent 50%),
+                linear-gradient(to bottom, rgba(92, 61, 28, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 2rem;
+        }
+        .theme-parchment .theme-muted { color: #6f553b; }
+        .theme-parchment .theme-border { border-color: rgba(58, 43, 29, 0.22); }
+        .theme-parchment .theme-epitaph { background-color: rgba(92, 61, 28, 0.08); border-left-color: #8c6239; }
+        .theme-parchment .theme-badge { color: #6e3f19; border-color: rgba(110, 63, 25, 0.35); background-color: rgba(110, 63, 25, 0.08); }
+
+        /* 테마 4: 밤하늘 */
+        .theme-night {
+            background-color: #161c2e;
+            color: #f3e8d2;
+            border-color: rgba(194, 166, 115, 0.35);
+            background-image:
+                radial-gradient(circle at 20% 18%, rgba(235, 206, 148, 0.12) 0%, transparent 30%),
+                radial-gradient(circle at 82% 80%, rgba(120, 148, 214, 0.14) 0%, transparent 35%),
+                linear-gradient(to bottom, rgba(194, 166, 115, 0.06) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 2rem;
+        }
+        .theme-night .theme-muted { color: #b9ad95; }
+        .theme-night .theme-border { border-color: rgba(194, 166, 115, 0.22); }
+        .theme-night .theme-epitaph { background-color: rgba(194, 166, 115, 0.08); border-left-color: #d4b87e; }
+        .theme-night .theme-badge { color: #e2c88f; border-color: rgba(226, 200, 143, 0.35); background-color: rgba(226, 200, 143, 0.1); }
+
+        /* 봉투 스타일 */
+        .envelope-card {
+            transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.3s ease;
+        }
+        .envelope-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        /* 왁스 실링(봉인) 버튼 효과 */
+        .wax-seal {
+            background: radial-gradient(circle at 30% 30%, #a83c3c, #7a2121);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3), inset 0 2px 4px rgba(255, 255, 255, 0.2);
+        }
+        .wax-seal:hover {
+            background: radial-gradient(circle at 30% 30%, #b84444, #681a1a);
+        }
+
+        /* 페이드 인 애니메이션 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        /* 스크롤바 커스텀 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #141720; }
+        ::-webkit-scrollbar-thumb { background: #333a4d; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #c2a673; }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold/30 selection:text-paper">
+
+    <!-- 상단 토스트 알림 (alert 대체) -->
+    <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-4">
+        <div class="bg-nightLight border border-gold/40 text-paper px-5 py-2.5 rounded-full shadow-2xl flex items-center gap-2 text-sm font-serif">
+            <i data-lucide="feather" class="w-4 h-4 text-gold"></i>
+            <span id="toast-message">알림 메시지</span>
+        </div>
+    </div>
+
+    <!-- 커스텀 확인 모달 (confirm 대체) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-nightLight border border-gold/30 rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center animate-fade-in">
+            <h3 id="confirm-title" class="font-serif text-xl text-paper mb-2">확인</h3>
+            <p id="confirm-desc" class="text-slate-300 text-sm mb-6 leading-relaxed">계속 진행하시겠습니까?</p>
+            <div class="flex gap-3 justify-center">
+                <button id="confirm-cancel" class="px-5 py-2 rounded-xl border border-slate-600 text-slate-300 hover:bg-slate-800 transition text-sm">취소</button>
+                <button id="confirm-ok" class="px-5 py-2 rounded-xl bg-wax text-paper hover:bg-waxHover transition text-sm font-medium">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 편지 열람 모달 -->
+    <div id="letter-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 sm:p-6 overflow-y-auto">
+        <div id="modal-paper" class="relative w-full max-w-2xl my-auto paper-texture theme-classic rounded-sm p-6 sm:p-10 md:p-12 animate-fade-in border">
+            <!-- 닫기 버튼 -->
+            <button onclick="closeLetterModal()" class="absolute top-4 right-4 sm:top-6 sm:right-6 p-2 theme-muted hover:opacity-80 rounded-full hover:bg-black/10 transition" title="편지 닫기">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <!-- 모드 배지 & 날짜 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b theme-border pb-4 mb-6">
+                <span id="modal-mode" class="text-xs font-serif tracking-wider theme-badge border px-2.5 py-1 rounded-full"></span>
+                <span id="modal-date" class="text-xs theme-muted font-serif"></span>
+            </div>
+
+            <!-- 제목 & 받는 이 -->
+            <div class="mb-8">
+                <h2 id="modal-title" class="font-serif text-2xl sm:text-3xl font-bold mb-3 leading-snug"></h2>
+                <p class="font-serif theme-muted text-sm sm:text-base">
+                    To. <span id="modal-to" class="font-medium border-b theme-border pb-0.5"></span>
+                </p>
+            </div>
+
+            <!-- 본문 -->
+            <div id="modal-content" class="font-serif text-base sm:text-lg leading-[2rem] opacity-95 whitespace-pre-wrap min-h-[160px] mb-10"></div>
+
+            <!-- 마지막 한마디 (유언/묘비명) -->
+            <div id="modal-epitaph-box" class="theme-epitaph border-l-2 p-4 mb-8 italic font-serif opacity-90 text-sm sm:text-base rounded-r-sm">
+                "<span id="modal-epitaph"></span>"
+            </div>
+
+            <!-- 보내는 이 서명 & 삭제 -->
+            <div class="flex items-end justify-between border-t theme-border pt-5 mb-8">
+                <button id="modal-delete-btn" class="text-xs theme-muted hover:text-wax flex items-center gap-1 transition hidden">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 이 편지 불태우기(삭제)
+                </button>
+                <div class="text-right ml-auto">
+                    <p class="font-serif text-sm theme-muted">마지막 기록을 남기며,</p>
+                    <p class="font-serif text-lg font-bold mt-1">From. <span id="modal-author"></span></p>
+                </div>
+            </div>
+
+            <!-- 추신(답장) 섹션 -->
+            <div class="border-t theme-border pt-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-serif text-base font-bold flex items-center gap-2">
+                        <i data-lucide="message-square-heart" class="w-4 h-4"></i> 추신 (P.S.)
+                        <span id="modal-reply-count" class="text-xs font-sans font-normal theme-badge border px-2 py-0.5 rounded-full">0</span>
+                    </h3>
+                </div>
+
+                <!-- 추신 목록 -->
+                <div id="replies-list" class="space-y-3 mb-5 max-h-60 overflow-y-auto pr-1">
+                    <!-- 자바스크립트로 렌더링 -->
+                </div>
+
+                <!-- 추신 작성 폼 -->
+                <form id="reply-form" onsubmit="handleSaveReply(event)" class="space-y-2.5">
+                    <div class="flex items-center gap-2 text-xs font-serif theme-muted">
+                        <span>P.S. 작성자:</span>
+                        <span id="reply-author-preview" class="font-bold opacity-100"></span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="reply-input" type="text" required maxlength="200" placeholder="이 편지에 짧은 추신(답장)을 남겨보세요..."
+                            class="flex-1 bg-black/[0.04] border theme-border rounded-xl px-4 py-2.5 text-sm font-serif placeholder:opacity-50 outline-none focus:border-gold transition">
+                        <button id="reply-submit-btn" type="submit"
+                            class="px-5 py-2.5 rounded-xl wax-seal text-paper font-serif text-sm font-bold transition shrink-0 flex items-center justify-center gap-1.5">
+                            <i data-lucide="send" class="w-3.5 h-3.5"></i> 남기기
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 메인 컨테이너 -->
+    <div id="app" class="min-h-screen flex flex-col">
+
+        <!-- 1. 로비 화면 (방 생성 및 입장) -->
+        <section id="lobby-view" class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6">
+            <div class="w-full max-w-md animate-fade-in">
+                <!-- 타이틀 영역 -->
+                <div class="text-center mb-10">
+                    <div class="inline-flex items-center justify-center w-14 h-14 rounded-full border border-gold/30 bg-nightLight mb-5 shadow-lg">
+                        <i data-lucide="feather" class="w-6 h-6 text-gold"></i>
+                    </div>
+                    <h1 class="font-serif text-3xl sm:text-4xl font-bold text-paper tracking-tight mb-3">
+                        오늘 나의 유서 작성하기
+                    </h1>
+                    <p class="text-slate-400 text-sm sm:text-base font-serif leading-relaxed">
+                        내일이 오지 않을 것처럼, 또는 캐릭터의 마지막 순간처럼.<br>
+                        소중한 이에게 남기는 마지막 편지를 봉인해 보세요.
+                    </p>
+                </div>
+
+                <!-- 입장 카드 -->
+                <div class="bg-nightLight/90 border border-gold/20 rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-md">
+                    <!-- 작성자 이름 -->
+                    <div class="mb-6">
+                        <label class="block text-xs text-gold font-medium mb-2 tracking-wider">작성자 이름 (또는 캐릭터명)</label>
+                        <input id="input-author-name" type="text" maxlength="20" placeholder="예: 김민지, 백은하"
+                            class="w-full bg-night border border-slate-700 focus:border-gold rounded-xl px-4 py-3 text-paper placeholder-slate-500 outline-none transition font-serif text-sm sm:text-base">
+                    </div>
+
+                    <!-- 탭 전환: 새 방 만들기 / 방 코드로 입장 -->
+                    <div class="grid grid-cols-2 gap-2 p-1 bg-night rounded-xl mb-6 border border-slate-800">
+                        <button id="tab-join" onclick="switchLobbyTab('join')" class="py-2 rounded-lg text-sm font-medium transition bg-nightLight text-paper shadow">
+                            방 코드로 입장
+                        </button>
+                        <button id="tab-create" onclick="switchLobbyTab('create')" class="py-2 rounded-lg text-sm font-medium transition text-slate-400 hover:text-paper">
+                            새 방 만들기
+                        </button>
+                    </div>
+
+                    <!-- 기존 방 입장 폼 -->
+                    <div id="form-join">
+                        <div class="mb-6">
+                            <label class="block text-xs text-slate-400 mb-2">6자리 방 코드</label>
+                            <input id="input-room-code" type="text" maxlength="6" placeholder="예: A7K9M2"
+                                class="w-full bg-night border border-slate-700 focus:border-gold rounded-xl px-4 py-3 text-paper placeholder-slate-500 outline-none transition uppercase tracking-[0.25em] text-center font-mono text-lg">
+                        </div>
+                        <button onclick="enterRoom('join')" class="w-full py-3.5 rounded-xl wax-seal text-paper font-serif font-bold tracking-wide transition flex items-center justify-center gap-2">
+                            <i data-lucide="door-open" class="w-4 h-4"></i> 편지함 열기
+                        </button>
+                    </div>
+
+                    <!-- 새 방 만들기 폼 -->
+                    <div id="form-create" class="hidden">
+                        <p class="text-xs text-slate-400 mb-6 leading-relaxed text-center bg-night/60 p-3 rounded-xl border border-slate-800">
+                            새로운 6자리 방 코드가 발급됩니다.<br>
+                            코드를 공유해 상대방과 서로의 유서를 확인해 보세요.
+                        </p>
+                        <button onclick="enterRoom('create')" class="w-full py-3.5 rounded-xl wax-seal text-paper font-serif font-bold tracking-wide transition flex items-center justify-center gap-2">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i> 새로운 방 생성하기
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 연결 상태 표시 -->
+                <div class="text-center mt-6 flex items-center justify-center gap-2 text-xs text-slate-500">
+                    <span id="auth-status-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                    <span id="auth-status-text">서버와 연결 중...</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 방 내부 화면 (유서 작성 & 편지함) -->
+        <section id="room-view" class="hidden flex-1 flex flex-col">
+            <!-- 상단 헤더 -->
+            <header class="sticky top-0 z-30 bg-night/90 backdrop-blur-md border-b border-gold/15">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <button onclick="leaveRoom()" class="p-2 -ml-2 text-slate-400 hover:text-paper rounded-lg hover:bg-white/5 transition" title="로비로 돌아가기">
+                            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                        </button>
+                        <div class="min-w-0">
+                            <h2 class="font-serif text-base sm:text-lg text-paper font-bold truncate">오늘 나의 유서</h2>
+                            <p class="text-[11px] text-slate-400 truncate">작성자: <span id="header-author" class="text-gold"></span></p>
+                        </div>
+                    </div>
+
+                    <!-- 방 코드 복사 영역 -->
+                    <div class="flex items-center gap-2">
+                        <button onclick="copyRoomCode()" class="flex items-center gap-2 bg-nightLight hover:bg-slate-800 border border-gold/30 px-3 py-1.5 rounded-lg transition group">
+                            <span class="text-[10px] text-slate-400 hidden sm:inline">방 코드</span>
+                            <span id="header-room-code" class="font-mono text-sm font-bold text-gold tracking-widest">------</span>
+                            <i data-lucide="copy" class="w-3.5 h-3.5 text-slate-400 group-hover:text-paper"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 메인 콘텐츠 -->
+            <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
+                <!-- 네비게이션 탭 -->
+                <div class="flex items-center justify-center sm:justify-start gap-2 mb-8 border-b border-slate-800 pb-4">
+                    <button id="room-tab-write" onclick="switchRoomTab('write')" class="px-5 py-2.5 rounded-xl font-serif text-sm font-bold transition flex items-center gap-2 bg-gold/15 text-gold border border-gold/30">
+                        <i data-lucide="pen-tool" class="w-4 h-4"></i> 유서 작성하기
+                    </button>
+                    <button id="room-tab-inbox" onclick="switchRoomTab('inbox')" class="px-5 py-2.5 rounded-xl font-serif text-sm font-bold transition flex items-center gap-2 text-slate-400 hover:text-paper hover:bg-white/5 border border-transparent">
+                        <i data-lucide="mail" class="w-4 h-4"></i> 편지함 열람
+                        <span id="inbox-count" class="bg-slate-800 text-slate-300 text-xs px-2 py-0.5 rounded-full font-sans">0</span>
+                    </button>
+                </div>
+
+                <!-- 2-1. 유서 작성 에디터 -->
+                <div id="write-section" class="animate-fade-in">
+                    <div class="max-w-3xl mx-auto">
+                        <!-- 모드 선택 -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                            <button type="button" onclick="selectMode('personal')" id="mode-btn-personal"
+                                class="p-4 rounded-xl border text-left transition flex items-start gap-3 bg-nightLight border-gold/60 ring-1 ring-gold/30">
+                                <i data-lucide="heart" class="w-5 h-5 text-gold shrink-0 mt-0.5"></i>
+                                <div>
+                                    <p class="font-serif text-sm font-bold text-paper">오늘의 나의 유서</p>
+                                    <p class="text-xs text-slate-400 mt-1">나에게, 혹은 소중한 이에게 남기는 마지막 진심</p>
+                                </div>
+                            </button>
+                            <button type="button" onclick="selectMode('pair')" id="mode-btn-pair"
+                                class="p-4 rounded-xl border text-left transition flex items-start gap-3 bg-nightLight/50 border-slate-800 hover:border-slate-600">
+                                <i data-lucide="sparkles" class="w-5 h-5 text-slate-400 shrink-0 mt-0.5"></i>
+                                <div>
+                                    <p class="font-serif text-sm font-bold text-slate-300">자캐 페어 마지막 편지</p>
+                                    <p class="text-xs text-slate-500 mt-1">캐릭터가 죽기 전 상대 캐릭터에게 남기는 기록</p>
+                                </div>
+                            </button>
+                        </div>
+
+                        <!-- 편지지 디자인 테마 선택 -->
+                        <div class="mb-5">
+                            <p class="text-xs text-gold font-medium mb-2.5 tracking-wider flex items-center gap-1.5">
+                                <i data-lucide="palette" class="w-3.5 h-3.5"></i> 편지지 디자인 테마
+                            </p>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                <button type="button" onclick="selectTheme('classic')" id="theme-btn-classic"
+                                    class="theme-selector-btn p-2.5 rounded-xl border border-gold bg-nightLight transition flex items-center gap-2.5 text-left ring-1 ring-gold/40">
+                                    <span class="w-5 h-5 rounded-full bg-[#f5efe6] border border-[#d6c8ad] shrink-0"></span>
+                                    <span class="text-xs font-serif text-paper">클래식 미색</span>
+                                </button>
+                                <button type="button" onclick="selectTheme('sakura')" id="theme-btn-sakura"
+                                    class="theme-selector-btn p-2.5 rounded-xl border border-slate-800 bg-nightLight/60 hover:border-slate-600 transition flex items-center gap-2.5 text-left">
+                                    <span class="w-5 h-5 rounded-full bg-[#fdf2f4] border border-[#e8a6b5] shrink-0"></span>
+                                    <span class="text-xs font-serif text-slate-300">벚꽃 잎</span>
+                                </button>
+                                <button type="button" onclick="selectTheme('parchment')" id="theme-btn-parchment"
+                                    class="theme-selector-btn p-2.5 rounded-xl border border-slate-800 bg-nightLight/60 hover:border-slate-600 transition flex items-center gap-2.5 text-left">
+                                    <span class="w-5 h-5 rounded-full bg-[#e6d5b8] border border-[#b8976a] shrink-0"></span>
+                                    <span class="text-xs font-serif text-slate-300">낡은 양피지</span>
+                                </button>
+                                <button type="button" onclick="selectTheme('night')" id="theme-btn-night"
+                                    class="theme-selector-btn p-2.5 rounded-xl border border-slate-800 bg-nightLight/60 hover:border-slate-600 transition flex items-center gap-2.5 text-left">
+                                    <span class="w-5 h-5 rounded-full bg-[#161c2e] border border-[#c2a673] shrink-0"></span>
+                                    <span class="text-xs font-serif text-slate-300">밤하늘</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 편지지 폼 -->
+                        <form id="will-form" onsubmit="handleSaveWill(event)" class="paper-texture theme-classic rounded-sm p-6 sm:p-10 md:p-12 border">
+                            <!-- 제목 -->
+                            <div class="mb-6">
+                                <input id="will-title" type="text" required maxlength="60" placeholder="편지의 제목을 적어주세요..."
+                                    class="w-full bg-transparent border-b theme-border focus:border-wax pb-3 text-xl sm:text-2xl font-serif font-bold placeholder:opacity-50 outline-none transition">
+                            </div>
+
+                            <!-- 받는 이 -->
+                            <div class="mb-8 flex items-center gap-3">
+                                <span class="font-serif theme-muted font-medium shrink-0">To.</span>
+                                <input id="will-to" type="text" required maxlength="30" placeholder="받는 사람 또는 상대 캐릭터의 이름"
+                                    class="flex-1 bg-transparent border-b theme-border focus:border-wax pb-1.5 font-serif text-base placeholder:opacity-50 outline-none transition">
+                            </div>
+
+                            <!-- 본문 -->
+                            <div class="mb-8">
+                                <textarea id="will-content" required rows="10" placeholder="마지막으로 전하고 싶은 이야기를 천천히 적어 내려가 보세요..."
+                                    class="w-full bg-transparent font-serif text-base sm:text-lg leading-[2rem] placeholder:opacity-45 outline-none resize-y min-h-[240px]"></textarea>
+                            </div>
+
+                            <!-- 마지막 한마디 (묘비명/유언) -->
+                            <div class="mb-10 theme-epitaph border-l-2 p-4 rounded-r-md">
+                                <label class="block text-xs font-serif theme-muted mb-1.5">마지막으로 남기는 한마디 (묘비명 / 유언)</label>
+                                <input id="will-epitaph" type="text" maxlength="100" placeholder="예: 다음 생에도 반드시 너를 찾아갈게."
+                                    class="w-full bg-transparent font-serif italic text-sm sm:text-base placeholder:opacity-45 outline-none">
+                            </div>
+
+                            <!-- 하단 저장 버튼 -->
+                            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-t theme-border pt-6">
+                                <p class="text-xs font-serif theme-muted">
+                                    봉인된 편지는 같은 방 코드를 가진 사람만 열어볼 수 있습니다.
+                                </p>
+                                <button id="save-btn" type="submit"
+                                    class="w-full sm:w-auto px-8 py-3.5 rounded-full wax-seal text-paper font-serif font-bold tracking-wide transition flex items-center justify-center gap-2 shrink-0">
+                                    <i data-lucide="stamp" class="w-4 h-4"></i> 편지 봉인하고 저장하기
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 2-2. 편지함 (봉투 목록) -->
+                <div id="inbox-section" class="hidden animate-fade-in">
+                    <!-- 빈 상태 -->
+                    <div id="empty-inbox" class="text-center py-20 px-4 border border-dashed border-slate-700/80 rounded-2xl bg-nightLight/30">
+                        <i data-lucide="mail-open" class="w-10 h-10 text-slate-600 mx-auto mb-4"></i>
+                        <p class="font-serif text-lg text-slate-300 mb-2">아직 도착한 편지가 없습니다</p>
+                        <p class="text-sm text-slate-500 mb-6">첫 번째 유서를 작성하거나, 방 코드를 공유해 보세요.</p>
+                        <button onclick="switchRoomTab('write')" class="px-5 py-2 rounded-xl bg-gold/15 text-gold border border-gold/30 text-sm font-serif hover:bg-gold/25 transition">
+                            편지 작성하러 가기
+                        </button>
+                    </div>
+
+                    <!-- 봉투 그리드 -->
+                    <div id="letters-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- 자바스크립트로 렌더링 -->
+                    </div>
+                </div>
+            </main>
+        </section>
+    </div>
+
+    <!-- Firebase & 앱 로직 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, arrayUnion, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 전역 환경 변수 처리
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'today-my-will-app';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        // 앱 상태
+        let currentRoomCode = null;
+        let currentAuthor = '';
+        let currentMode = 'personal'; // 'personal' | 'pair'
+        let currentTheme = 'classic'; // 'classic' | 'sakura' | 'parchment' | 'night'
+        let currentOpenLetterId = null;
+        let unsubscribeLetters = null;
+        let currentLetters = [];
+        let confirmCallback = null;
+
+        const THEME_CLASSES = ['theme-classic', 'theme-sakura', 'theme-parchment', 'theme-night'];
+
+        // Firebase 초기화
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    updateAuthStatus('offline', '오프라인 데모 모드 (서버 설정 없음)');
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // 인증 처리 (커스텀 토큰 우선, 없으면 익명 로그인)
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                    if (user) {
+                        updateAuthStatus('online', '실시간 서버 연결됨');
+                    }
+                });
+            } catch (error) {
+                console.error('Firebase init error:', error);
+                updateAuthStatus('offline', '서버 연결 실패 (임시 모드)');
+            }
+        }
+
+        function updateAuthStatus(state, text) {
+            const dot = document.getElementById('auth-status-dot');
+            const label = document.getElementById('auth-status-text');
+            if (!dot || !label) return;
+            label.textContent = text;
+            dot.classList.remove('bg-amber-500', 'bg-emerald-500', 'bg-rose-500', 'animate-pulse');
+            if (state === 'online') dot.classList.add('bg-emerald-500');
+            else dot.classList.add('bg-rose-500');
+        }
+
+        // 토스트 알림
+        window.showToast = function(msg) {
+            const toast = document.getElementById('toast');
+            const text = document.getElementById('toast-message');
+            text.textContent = msg;
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4');
+            }, 2800);
+        };
+
+        // 커스텀 확인 모달
+        window.openConfirm = function(title, desc, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-desc').textContent = desc;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            confirmCallback = onConfirm;
+        };
+
+        document.getElementById('confirm-cancel').addEventListener('click', () => {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            confirmCallback = null;
+        });
+
+        document.getElementById('confirm-ok').addEventListener('click', () => {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (confirmCallback) confirmCallback();
+            confirmCallback = null;
+        });
+
+        // 로비 탭 전환
+        window.switchLobbyTab = function(tab) {
+            const tabJoin = document.getElementById('tab-join');
+            const tabCreate = document.getElementById('tab-create');
+            const formJoin = document.getElementById('form-join');
+            const formCreate = document.getElementById('form-create');
+
+            if (tab === 'join') {
+                tabJoin.className = 'py-2 rounded-lg text-sm font-medium transition bg-nightLight text-paper shadow';
+                tabCreate.className = 'py-2 rounded-lg text-sm font-medium transition text-slate-400 hover:text-paper';
+                formJoin.classList.remove('hidden');
+                formCreate.classList.add('hidden');
+            } else {
+                tabCreate.className = 'py-2 rounded-lg text-sm font-medium transition bg-nightLight text-paper shadow';
+                tabJoin.className = 'py-2 rounded-lg text-sm font-medium transition text-slate-400 hover:text-paper';
+                formCreate.classList.remove('hidden');
+                formJoin.classList.add('hidden');
+            }
+        };
+
+        // 6자리 랜덤 방 코드 생성
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        // 방 입장 / 생성
+        window.enterRoom = function(action) {
+            const authorInput = document.getElementById('input-author-name').value.trim();
+            if (!authorInput) {
+                showToast('작성자 이름(또는 캐릭터명)을 입력해 주세요.');
+                return;
+            }
+
+            if (action === 'create') {
+                currentRoomCode = generateRoomCode();
+                showToast(`새로운 방(${currentRoomCode})이 생성되었습니다.`);
+            } else {
+                const codeInput = document.getElementById('input-room-code').value.trim().toUpperCase();
+                if (codeInput.length < 4) {
+                    showToast('올바른 방 코드를 입력해 주세요.');
+                    return;
+                }
+                currentRoomCode = codeInput;
+            }
+
+            currentAuthor = authorInput;
+            document.getElementById('header-author').textContent = currentAuthor;
+            document.getElementById('header-room-code').textContent = currentRoomCode;
+
+            document.getElementById('lobby-view').classList.add('hidden');
+            document.getElementById('room-view').classList.remove('hidden');
+
+            switchRoomTab('write');
+            subscribeToRoomLetters();
+            lucide.createIcons();
+        };
+
+        // 방 나가기
+        window.leaveRoom = function() {
+            if (unsubscribeLetters) {
+                unsubscribeLetters();
+                unsubscribeLetters = null;
+            }
+            currentRoomCode = null;
+            currentLetters = [];
+            document.getElementById('room-view').classList.add('hidden');
+            document.getElementById('lobby-view').classList.remove('hidden');
+        };
+
+        // 방 코드 복사
+        window.copyRoomCode = function() {
+            if (!currentRoomCode) return;
+            const temp = document.createElement('input');
+            temp.value = currentRoomCode;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(`방 코드 [${currentRoomCode}]가 복사되었습니다.`);
+        };
+
+        // 방 내부 탭 전환
+        window.switchRoomTab = function(tab) {
+            const btnWrite = document.getElementById('room-tab-write');
+            const btnInbox = document.getElementById('room-tab-inbox');
+            const secWrite = document.getElementById('write-section');
+            const secInbox = document.getElementById('inbox-section');
+
+            if (tab === 'write') {
+                btnWrite.className = 'px-5 py-2.5 rounded-xl font-serif text-sm font-bold transition flex items-center gap-2 bg-gold/15 text-gold border border-gold/30';
+                btnInbox.className = 'px-5 py-2.5 rounded-xl font-serif text-sm font-bold transition flex items-center gap-2 text-slate-400 hover:text-paper hover:bg-white/5 border border-transparent';
+                secWrite.classList.remove('hidden');
+                secInbox.classList.add('hidden');
+            } else {
+                btnInbox.className = 'px-5 py-2.5 rounded-xl font-serif text-sm font-bold transition flex items-center gap-2 bg-gold/15 text-gold border border-gold/30';
+                btnWrite.className = 'px-5 py-2.5 rounded-xl font-serif text-sm font-bold transition flex items-center gap-2 text-slate-400 hover:text-paper hover:bg-white/5 border border-transparent';
+                secInbox.classList.remove('hidden');
+                secWrite.classList.add('hidden');
+            }
+        };
+
+        // 모드 선택 (개인 유서 / 자캐 페어)
+        window.selectMode = function(mode) {
+            currentMode = mode;
+            const btnPersonal = document.getElementById('mode-btn-personal');
+            const btnPair = document.getElementById('mode-btn-pair');
+            if (mode === 'personal') {
+                btnPersonal.className = 'p-4 rounded-xl border text-left transition flex items-start gap-3 bg-nightLight border-gold/60 ring-1 ring-gold/30';
+                btnPair.className = 'p-4 rounded-xl border text-left transition flex items-start gap-3 bg-nightLight/50 border-slate-800 hover:border-slate-600';
+            } else {
+                btnPair.className = 'p-4 rounded-xl border text-left transition flex items-start gap-3 bg-nightLight border-gold/60 ring-1 ring-gold/30';
+                btnPersonal.className = 'p-4 rounded-xl border text-left transition flex items-start gap-3 bg-nightLight/50 border-slate-800 hover:border-slate-600';
+            }
+        };
+
+        // 편지지 디자인 테마 선택
+        window.selectTheme = function(theme) {
+            currentTheme = theme;
+            const form = document.getElementById('will-form');
+            form.classList.remove(...THEME_CLASSES);
+            form.classList.add(`theme-${theme}`);
+
+            ['classic', 'sakura', 'parchment', 'night'].forEach(t => {
+                const btn = document.getElementById(`theme-btn-${t}`);
+                if (!btn) return;
+                const label = btn.querySelector('span:last-child');
+                if (t === theme) {
+                    btn.className = 'theme-selector-btn p-2.5 rounded-xl border border-gold bg-nightLight transition flex items-center gap-2.5 text-left ring-1 ring-gold/40';
+                    if (label) label.className = 'text-xs font-serif text-paper';
+                } else {
+                    btn.className = 'theme-selector-btn p-2.5 rounded-xl border border-slate-800 bg-nightLight/60 hover:border-slate-600 transition flex items-center gap-2.5 text-left';
+                    if (label) label.className = 'text-xs font-serif text-slate-300';
+                }
+            });
+        };
+
+        // Firestore 실시간 구독 (RULE 1 & RULE 2 준수)
+        function subscribeToRoomLetters() {
+            if (!db || !currentUser || !currentRoomCode) {
+                renderLetters([]);
+                return;
+            }
+            if (unsubscribeLetters) unsubscribeLetters();
+
+            const lettersRef = collection(db, 'artifacts', appId, 'public', 'data', 'wills');
+            unsubscribeLetters = onSnapshot(lettersRef, (snapshot) => {
+                const list = [];
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    if (data.roomCode === currentRoomCode) {
+                        list.push({ id: docSnap.id, ...data });
+                    }
+                });
+                // 최신순 정렬 (메모리 내 정렬)
+                list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                currentLetters = list;
+                renderLetters(list);
+
+                // 열람 중인 모달이 있다면 추신 목록도 실시간 갱신
+                if (currentOpenLetterId) {
+                    const updated = list.find(l => l.id === currentOpenLetterId);
+                    if (updated) {
+                        renderReplies(updated.replies || []);
+                    }
+                }
+            }, (error) => {
+                console.error('Snapshot error:', error);
+                showToast('편지함을 불러오는 중 오류가 발생했습니다.');
+            });
+        }
+
+        // 유서 저장
+        window.handleSaveWill = async function(e) {
+            e.preventDefault();
+            const title = document.getElementById('will-title').value.trim();
+            const to = document.getElementById('will-to').value.trim();
+            const content = document.getElementById('will-content').value.trim();
+            const epitaph = document.getElementById('will-epitaph').value.trim();
+
+            if (!title || !to || !content) return;
+
+            const saveBtn = document.getElementById('save-btn');
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> 봉인 중...';
+            lucide.createIcons();
+
+            const newLetter = {
+                roomCode: currentRoomCode,
+                author: currentAuthor,
+                authorUid: currentUser ? currentUser.uid : 'local-user',
+                mode: currentMode,
+                theme: currentTheme,
+                title,
+                to,
+                content,
+                epitaph,
+                replies: [],
+                createdAt: Date.now()
+            };
+
+            try {
+                if (db && currentUser) {
+                    const lettersRef = collection(db, 'artifacts', appId, 'public', 'data', 'wills');
+                    await addDoc(lettersRef, newLetter);
+                } else {
+                    // 오프라인 폴백
+                    currentLetters.unshift({ id: 'local-' + Date.now(), ...newLetter });
+                    renderLetters(currentLetters);
+                }
+
+                document.getElementById('will-form').reset();
+                showToast('편지가 정성스럽게 봉인되어 저장되었습니다.');
+                switchRoomTab('inbox');
+            } catch (error) {
+                console.error('Save error:', error);
+                showToast('저장에 실패했습니다. 다시 시도해 주세요.');
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i data-lucide="stamp" class="w-4 h-4"></i> 편지 봉인하고 저장하기';
+                lucide.createIcons();
+            }
+        };
+
+        // 편지함 렌더링
+        function renderLetters(letters) {
+            const countBadge = document.getElementById('inbox-count');
+            const emptyState = document.getElementById('empty-inbox');
+            const grid = document.getElementById('letters-grid');
+
+            countBadge.textContent = letters.length;
+
+            if (letters.length === 0) {
+                emptyState.classList.remove('hidden');
+                grid.innerHTML = '';
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = letters.map(letter => {
+                const dateStr = formatDate(letter.createdAt);
+                const modeLabel = letter.mode === 'pair' ? '자캐 페어' : '오늘의 유서';
+                const themeClass = `theme-${letter.theme || 'classic'}`;
+                const replyCount = Array.isArray(letter.replies) ? letter.replies.length : 0;
+                const escapedTitle = escapeHtml(letter.title);
+                const escapedTo = escapeHtml(letter.to);
+                const escapedAuthor = escapeHtml(letter.author);
+
+                return `
+                <article onclick="openLetterModal('${letter.id}')" class="envelope-card ${themeClass} cursor-pointer rounded-sm p-6 relative flex flex-col justify-between min-h-[210px] border group">
+                    <!-- 상단 라인 -->
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[11px] font-serif theme-badge border px-2 py-0.5 rounded-full">${modeLabel}</span>
+                                ${replyCount > 0 ? `<span class="text-[11px] font-sans theme-muted flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/5"><i data-lucide="message-square" class="w-3 h-3"></i>추신 ${replyCount}</span>` : ''}
+                            </div>
+                            <span class="text-[11px] theme-muted font-serif shrink-0">${dateStr}</span>
+                        </div>
+                        <p class="text-xs font-serif theme-muted mb-1">To. <span class="font-medium">${escapedTo}</span></p>
+                        <h3 class="font-serif text-lg font-bold leading-snug line-clamp-2 group-hover:opacity-80 transition">${escapedTitle}</h3>
+                    </div>
+
+                    <!-- 하단 봉인 & 보내는 이 -->
+                    <div class="flex items-end justify-between mt-6 pt-4 border-t theme-border">
+                        <div>
+                            <p class="text-[11px] theme-muted font-serif">From.</p>
+                            <p class="font-serif text-sm font-bold">${escapedAuthor}</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full wax-seal flex items-center justify-center text-paper/90 group-hover:scale-110 transition-transform" title="봉투 열기">
+                            <i data-lucide="mail-open" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // 편지 열람 모달 열기
+        window.openLetterModal = function(letterId) {
+            const letter = currentLetters.find(l => l.id === letterId);
+            if (!letter) return;
+
+            currentOpenLetterId = letterId;
+
+            // 테마 적용
+            const modalPaper = document.getElementById('modal-paper');
+            modalPaper.classList.remove(...THEME_CLASSES);
+            modalPaper.classList.add(`theme-${letter.theme || 'classic'}`);
+
+            document.getElementById('modal-mode').textContent = letter.mode === 'pair' ? '자캐 페어 마지막 편지' : '오늘의 나의 유서';
+            document.getElementById('modal-date').textContent = formatDate(letter.createdAt, true);
+            document.getElementById('modal-title').textContent = letter.title;
+            document.getElementById('modal-to').textContent = letter.to;
+            document.getElementById('modal-content').textContent = letter.content;
+            document.getElementById('modal-author').textContent = letter.author;
+            document.getElementById('reply-author-preview').textContent = currentAuthor;
+
+            const epitaphBox = document.getElementById('modal-epitaph-box');
+            if (letter.epitaph) {
+                document.getElementById('modal-epitaph').textContent = letter.epitaph;
+                epitaphBox.classList.remove('hidden');
+            } else {
+                epitaphBox.classList.add('hidden');
+            }
+
+            // 추신 목록 렌더링
+            renderReplies(letter.replies || []);
+
+            // 본인이 작성한 편지일 경우 삭제 버튼 표시
+            const deleteBtn = document.getElementById('modal-delete-btn');
+            const isOwner = currentUser && letter.authorUid === currentUser.uid;
+            if (isOwner || letter.id.startsWith('local-')) {
+                deleteBtn.classList.remove('hidden');
+                deleteBtn.onclick = () => confirmDeleteLetter(letter.id);
+            } else {
+                deleteBtn.classList.add('hidden');
+            }
+
+            const modal = document.getElementById('letter-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.closeLetterModal = function() {
+            currentOpenLetterId = null;
+            const modal = document.getElementById('letter-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        // 추신 목록 렌더링
+        function renderReplies(replies) {
+            const countEl = document.getElementById('modal-reply-count');
+            const listEl = document.getElementById('replies-list');
+            const sorted = [...replies].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+            countEl.textContent = sorted.length;
+
+            if (sorted.length === 0) {
+                listEl.innerHTML = `<p class="text-xs font-serif theme-muted italic py-2">아직 남겨진 추신이 없습니다. 첫 번째 답장을 적어보세요.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = sorted.map(reply => `
+                <div class="bg-black/[0.04] border theme-border rounded-xl p-3.5">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="font-serif text-xs font-bold">P.S. ${escapeHtml(reply.author)}</span>
+                        <span class="font-serif text-[10px] theme-muted">${formatDate(reply.createdAt, true)}</span>
+                    </div>
+                    <p class="font-serif text-sm leading-relaxed whitespace-pre-wrap opacity-90">${escapeHtml(reply.text)}</p>
+                </div>
+            `).join('');
+        }
+
+        // 추신 저장
+        window.handleSaveReply = async function(e) {
+            e.preventDefault();
+            if (!currentOpenLetterId) return;
+
+            const input = document.getElementById('reply-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const btn = document.getElementById('reply-submit-btn');
+            btn.disabled = true;
+
+            const newReply = {
+                author: currentAuthor,
+                text,
+                createdAt: Date.now()
+            };
+
+            try {
+                if (db && currentUser && !currentOpenLetterId.startsWith('local-')) {
+                    const letterRef = doc(db, 'artifacts', appId, 'public', 'data', 'wills', currentOpenLetterId);
+                    await updateDoc(letterRef, {
+                        replies: arrayUnion(newReply)
+                    });
+                } else {
+                    // 오프라인 폴백
+                    const target = currentLetters.find(l => l.id === currentOpenLetterId);
+                    if (target) {
+                        if (!Array.isArray(target.replies)) target.replies = [];
+                        target.replies.push(newReply);
+                        renderReplies(target.replies);
+                        renderLetters(currentLetters);
+                    }
+                }
+                input.value = '';
+                showToast('추신이 편지 뒤에 조용히 덧붙여졌습니다.');
+            } catch (err) {
+                console.error('Reply error:', err);
+                showToast('추신 저장 중 오류가 발생했습니다.');
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        window.closeLetterModal = function() {
+            const modal = document.getElementById('letter-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        // 편지 삭제
+        function confirmDeleteLetter(letterId) {
+            openConfirm('편지 삭제', '이 편지를 정말 삭제(불태우기)하시겠습니까? 삭제된 편지는 복구할 수 없습니다.', async () => {
+                try {
+                    if (db && currentUser && !letterId.startsWith('local-')) {
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'wills', letterId));
+                    } else {
+                        currentLetters = currentLetters.filter(l => l.id !== letterId);
+                        renderLetters(currentLetters);
+                    }
+                    closeLetterModal();
+                    showToast('편지가 조용히 사라졌습니다.');
+                } catch (err) {
+                    console.error('Delete error:', err);
+                    showToast('삭제 중 오류가 발생했습니다.');
+                }
+            });
+        }
+
+        // 유틸리티 함수
+        function formatDate(timestamp, withTime = false) {
+            if (!timestamp) return '';
+            const d = new Date(timestamp);
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            if (!withTime) return `${yyyy}.${mm}.${dd}`;
+            const hh = String(d.getHours()).padStart(2, '0');
+            const min = String(d.getMinutes()).padStart(2, '0');
+            return `${yyyy}.${mm}.${dd} ${hh}:${min}`;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // 초기화
+        window.addEventListener('load', () => {
+            lucide.createIcons();
+            initFirebase();
+        });
+    </script>
+</body>
+</html>
